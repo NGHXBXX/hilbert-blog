@@ -693,7 +693,7 @@ function homePage(posts) {
             <p class="eyebrow">ARCADE / 中二彩蛋</p>
             <h3>弹弓实验</h3>
           </div>
-          <p class="game-hint">拖动左侧光球，松手发射，打中右侧星核。共 3 发。</p>
+          <p class="game-hint">拖动左侧光球，拉得越远力度越大；松手发射，打中星核。</p>
         </div>
         <div class="game-stage">
           <canvas id="slingshot-canvas" aria-label="弹弓打靶小游戏"></canvas>

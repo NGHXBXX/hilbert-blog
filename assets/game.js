@@ -70,7 +70,6 @@
     blocks = [
       { x: targetX - baseWidth / 2, y: baseY - blockH, w: baseWidth, h: blockH },
       { x: targetX - baseWidth * 0.34, y: baseY - blockH * 2 - 56, w: baseWidth * 0.68, h: blockH },
-      { x: targetX - baseWidth * 0.17, y: baseY - blockH * 2 - 112, w: baseWidth * 0.34, h: blockH },
     ].map((block) => ({
       ...block,
       vx: 0,
@@ -79,10 +78,12 @@
       hit: false,
     }));
 
+    const targetR = Math.max(16, Math.min(26, W * 0.022));
+    const midBlockTop = baseY - blockH * 2 - 56;
     target = {
       x: targetX,
-      y: baseY - blockH * 2 - 148,
-      r: Math.max(15, Math.min(24, W * 0.02)),
+      y: midBlockTop - targetR - 10,
+      r: targetR,
       alive: true,
     };
 
