@@ -3844,6 +3844,21 @@ section[id] {
   color: var(--accent);
 }
 
+
+.project-card.is-link {
+  color: inherit;
+  cursor: pointer;
+}
+
+.project-card.is-link:hover .project-name {
+  color: var(--accent);
+}
+
+.project-card.is-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 /* ---------- 16. 打印 ---------- */
 @media print {
   body::before,

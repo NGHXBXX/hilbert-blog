@@ -486,8 +486,11 @@ function homePage(posts) {
       const tags = project.tags.map((tag) => `<span class="project-tag">${esc(tag)}</span>`).join('');
       const foot = project.private
         ? '<span class="project-private">PRIVATE · 详情可聊</span>'
-        : `<a class="project-link" href="${project.url}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>`;
-      return `<article class="project-card${project.private ? ' is-private' : ''}" data-reveal>
+        : '<span class="project-link">查看 GitHub <span aria-hidden="true">↗</span></span>';
+      const isLink = Boolean(project.url);
+      const tag = isLink ? 'a' : 'article';
+      const attrs = isLink ? ` href="${project.url}" target="_blank" rel="noopener"` : '';
+      return `<${tag} class="project-card${project.private ? ' is-private' : ''}${isLink ? ' is-link' : ''}"${attrs} data-reveal>
         <div class="project-top">
           <span class="project-index">${String(index + 1).padStart(2, '0')}</span>
           <span class="project-category">${esc(project.category)}</span>
@@ -496,7 +499,7 @@ function homePage(posts) {
         <p class="project-desc">${esc(project.description)}</p>
         <div class="project-tags">${tags}</div>
         <div class="project-foot">${foot}</div>
-      </article>`;
+      </${tag}>`;
     })
     .join('');
 
@@ -612,7 +615,7 @@ function homePage(posts) {
       <div class="section-head" data-reveal>
         <span class="section-num">02</span>
         <h2>职业 &amp; 项目</h2>
-        <a class="section-more" href="https://github.com/NGHXBXX" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="section-more" href="https://github.com/NGHXBXX" target="_blank" rel="noopener">GitHub 主页 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="resume-panel" data-reveal>
         <div class="resume-col">
