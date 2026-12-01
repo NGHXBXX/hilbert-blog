@@ -536,6 +536,11 @@ function homePage(posts) {
     )
     .join('');
 
+  const writingMore =
+    posts.length > 0
+      ? `<a class="section-more" href="blog.html">全部文章 <span aria-hidden="true">→</span></a>`
+      : `<a class="section-more" href="${site.writing.column.url}" target="_blank" rel="noopener">知乎专栏 <span aria-hidden="true">↗</span></a>`;
+
   const recommendItems = site.chuuni.recommendations
     .map(
       (item, index) => `<li><span>${String(index + 1).padStart(2, '0')}</span>${esc(item)}</li>`
@@ -629,7 +634,7 @@ function homePage(posts) {
       <div class="section-head" data-reveal>
         <span class="section-num">03</span>
         <h2>文章 &amp; 构想</h2>
-        <a class="section-more" href="blog.html">全部文章 <span aria-hidden="true">→</span></a>
+        ${writingMore}
       </div>
       <div class="writing-grid">
         <div class="writing-main">
@@ -646,12 +651,11 @@ function homePage(posts) {
         </div>
         <aside class="writing-side">
           <div class="zhihu-card" data-reveal>
-            <p class="eyebrow">ZHIHU / 写作</p>
-            <h3>在知乎写作</h3>
-            <p>技术、行业，以及正在形成中的判断。</p>
-            <a class="btn btn-ghost" href="${site.writing.zhihu.url}" target="_blank" rel="noopener">${esc(
-              site.writing.zhihu.label
-            )} <span aria-hidden="true">↗</span></a>
+            <p class="eyebrow">ZHIHU / 专栏</p>
+            <h3>${esc(site.writing.column.label)}</h3>
+            <p>技术、AI、行业，以及正在形成中的判断。</p>
+            <a class="btn btn-ghost" href="${site.writing.column.url}" target="_blank" rel="noopener">打开专栏 <span aria-hidden="true">↗</span></a>
+            <a class="zhihu-profile-link" href="${site.writing.zhihu.url}" target="_blank" rel="noopener">知乎主页 <span aria-hidden="true">↗</span></a>
           </div>
           <div class="wechat-card" data-reveal>
             <p class="eyebrow">WECHAT / 公众号</p>

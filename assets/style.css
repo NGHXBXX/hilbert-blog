@@ -3830,6 +3830,20 @@ section[id] {
   }
 }
 
+
+.zhihu-profile-link {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+.zhihu-profile-link:hover {
+  color: var(--accent);
+}
+
 /* ---------- 16. 打印 ---------- */
 @media print {
   body::before,

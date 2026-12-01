@@ -47,32 +47,28 @@
     {
       "name": "EduMaster",
       "category": "教育科技 · 开源项目",
-      "description": "教育科技项目，正在从 0 到 1 打磨。",
+      "description": "面向教师的 AI 备课工作台：Spring Boot 3 + DeepSeek，支持教案、试卷与随堂题生成及多格式导出。",
       "tags": [
-        "教育",
-        "产品",
-        "0 → 1"
+        "Spring Boot",
+        "DeepSeek",
+        "React"
       ],
       "url": "https://github.com/NGHXBXX/EduMaster"
     }
   ],
   "writing": {
-    "description": "技术、行业，以及正在形成中的判断。文章发在知乎，构想留在这里。",
+    "description": "技术、AI、行业，以及正在形成中的判断。文章发在知乎专栏，构想留在这里。",
     "zhihu": {
       "label": "知乎主页",
       "url": "https://www.zhihu.com/people/nan-gong-han-xia-85"
     },
     "articles": [
       {
-        "title": "知乎文章 01",
-        "url": "https://zhuanlan.zhihu.com/p/10435464309"
-      },
-      {
-        "title": "知乎文章 02",
+        "title": "大语言基础上，AI需要理解更广阔的世界",
         "url": "https://zhuanlan.zhihu.com/p/10561081942"
       },
       {
-        "title": "知乎文章 03",
+        "title": "人工智能时代下，人的主观能动性尤为重要",
         "url": "https://zhuanlan.zhihu.com/p/13898535290"
       }
     ],
@@ -85,7 +81,11 @@
         "title": "个人就是最小的产品",
         "text": "定位、能力、证据、渠道与转化，一个人也可以是一条完整链路。"
       }
-    ]
+    ],
+    "column": {
+      "label": "自我修炼",
+      "url": "https://www.zhihu.com/column/c_2091930031232640568"
+    }
   },
   "wechat": {
     "name": "疏眠",
