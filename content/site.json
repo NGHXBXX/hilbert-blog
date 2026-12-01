@@ -23,36 +23,56 @@
       "url": "https://github.com/NGHXBXX"
     }
   ],
+  "resume": {
+    "work": [
+      {
+        "period": "2025 — 至今",
+        "org": "百度",
+        "title": "软件开发工程师"
+      }
+    ],
+    "education": [
+      {
+        "period": "2022 — 2025",
+        "degree": "硕士研究生",
+        "school": "西安电子科技大学"
+      },
+      {
+        "period": "2018 — 2022",
+        "degree": "本科",
+        "school": "西安电子科技大学"
+      }
+    ]
+  },
   "projects": [
     {
       "name": "EduMaster",
-      "category": "教育科技 · 私有项目",
-      "description": "从 0 到 1 打磨中的教育产品。仓库暂不公开，细节可以聊。",
+      "category": "教育科技 · 开源项目",
+      "description": "教育科技项目，正在从 0 到 1 打磨。",
       "tags": ["教育", "产品", "0 → 1"],
-      "status": "进行中",
-      "private": true
-    },
-    {
-      "name": "XDU_HealthCard",
-      "category": "校园工具 · 开源",
-      "description": "西电健康卡（疫情通）自动提交工具，把重复操作交给脚本。",
-      "tags": ["自动化", "微信小程序"],
-      "url": "https://github.com/NGHXBXX/XDU_HealthCard"
-    },
-    {
-      "name": "Top250 Spider",
-      "category": "数据采集 · 开源",
-      "description": "采集豆瓣 Top250 电影信息的小型爬虫，练习数据清洗与结构化。",
-      "tags": ["爬虫", "数据"],
-      "url": "https://github.com/NGHXBXX/-Top250spider"
+      "url": "https://github.com/NGHXBXX/EduMaster"
     }
   ],
   "writing": {
-    "description": "技术、行业，以及正在形成中的判断。文章主要发在知乎。",
+    "description": "技术、行业，以及正在形成中的判断。文章发在知乎，构想留在这里。",
     "zhihu": {
       "label": "知乎主页",
       "url": "https://www.zhihu.com/people/nan-gong-han-xia-85"
     },
+    "articles": [
+      {
+        "title": "知乎文章 01",
+        "url": "https://zhuanlan.zhihu.com/p/10435464309"
+      },
+      {
+        "title": "知乎文章 02",
+        "url": "https://zhuanlan.zhihu.com/p/10561081942"
+      },
+      {
+        "title": "知乎文章 03",
+        "url": "https://zhuanlan.zhihu.com/p/13898535290"
+      }
+    ],
     "ideas": [
       {
         "title": "技术如何重做一个行业",
@@ -68,11 +88,22 @@
       }
     ]
   },
+  "wechat": {
+    "name": "疏眠",
+    "note": "微信公众号"
+  },
   "chuuni": {
     "lines": [
       "如果规则不合理，就重写规则。",
       "先做出来，再解释。",
-      "以技术为剑，向更大的世界去。"
+      "以技术为剑，向更大的世界去。",
+      "日后找人打一把鲨齿剑。"
+    ],
+    "recommendations": [
+      "哈尔的移动城堡",
+      "搏击俱乐部",
+      "正相反的你和我",
+      "为美好世界献上祝福"
     ],
     "note": "写给十年后的自己"
   }

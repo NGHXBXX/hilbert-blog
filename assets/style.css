@@ -3553,6 +3553,11 @@ section[id] {
     padding: 24px 22px;
   }
 
+  .chuuni-item p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+  }
+
   .project-name,
   .project-card:first-child .project-name {
     font-size: 1.45rem;
@@ -3583,6 +3588,245 @@ section[id] {
 
   .hero-intro {
     font-size: 0.96rem;
+  }
+}
+
+
+/* ---------- 24. 简历、文章、公众号、推荐 ---------- */
+.resume-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 56px);
+  margin-bottom: 38px;
+  padding: 30px 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.resume-col + .resume-col {
+  padding-left: clamp(28px, 4vw, 56px);
+  border-left: 1px solid var(--line);
+}
+
+.resume-title {
+  margin: 0 0 14px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--faint);
+}
+
+.resume-item {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.resume-item:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.resume-period {
+  padding-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+}
+
+.resume-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.resume-body strong {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.resume-body span {
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.project-subhead {
+  margin: 0 0 16px;
+}
+
+.article-list {
+  margin-bottom: 34px;
+}
+
+.article-link {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 20px;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.article-link:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.article-index {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--accent);
+}
+
+.article-title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition: color 0.2s var(--ease);
+}
+
+.article-arrow {
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-7px);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.article-link:hover .article-title {
+  color: var(--accent);
+}
+
+.article-link:hover .article-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.wechat-card {
+  margin-top: 18px;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.wechat-card .eyebrow {
+  margin-bottom: 18px;
+}
+
+.wechat-card h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.wechat-card p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.9;
+}
+
+.footer-wechat {
+  margin: 18px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+
+.chuuni-recommend {
+  position: relative;
+  z-index: 1;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.recommend-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 30px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recommend-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.recommend-list li span {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--accent);
+}
+
+[data-theme="light"] .resume-panel,
+[data-theme="light"] .wechat-card {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+@media (max-width: 980px) {
+  .resume-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-col + .resume-col {
+    padding-top: 24px;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .resume-panel {
+    padding: 24px 22px;
+  }
+
+  .resume-item {
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .resume-period {
+    font-size: 0.58rem;
+  }
+
+  .article-link {
+    grid-template-columns: 30px minmax(0, 1fr) 14px;
+    gap: 10px;
+  }
+
+  .article-title {
+    font-size: 1rem;
+  }
+
+  .wechat-card {
+    padding: 24px 22px;
+  }
+
+  .recommend-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 }
 

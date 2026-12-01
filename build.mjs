@@ -332,6 +332,7 @@ function footer(base) {
     <div class="container footer-inner footer-inner--min">
       <div class="footer-brand">
         ${brand(base)}
+        <p class="footer-wechat">公众号 · ${esc(site.wechat.name)}</p>
       </div>
       <nav class="footer-col" aria-label="页脚导航">
         <h2 class="footer-title">导航</h2>
@@ -505,7 +506,41 @@ function homePage(posts) {
           .slice(0, 3)
           .map(postRow)
           .join('')}</div>`
-      : '<p class="writing-empty">文章还在整理，最近主要写在知乎。</p>';
+      : '';
+
+  const articleLinks = site.writing.articles
+    .map(
+      (article, index) => `<a class="article-link" href="${article.url}" target="_blank" rel="noopener" data-reveal>
+        <span class="article-index">${String(index + 1).padStart(2, '0')}</span>
+        <span class="article-title">${esc(article.title)}</span>
+        <span class="article-arrow" aria-hidden="true">↗</span>
+      </a>`
+    )
+    .join('');
+
+  const workItems = site.resume.work
+    .map(
+      (item) => `<div class="resume-item">
+        <span class="resume-period">${esc(item.period)}</span>
+        <span class="resume-body"><strong>${esc(item.org)}</strong><span>${esc(item.title)}</span></span>
+      </div>`
+    )
+    .join('');
+
+  const eduItems = site.resume.education
+    .map(
+      (item) => `<div class="resume-item">
+        <span class="resume-period">${esc(item.period)}</span>
+        <span class="resume-body"><strong>${esc(item.school)}</strong><span>${esc(item.degree)}</span></span>
+      </div>`
+    )
+    .join('');
+
+  const recommendItems = site.chuuni.recommendations
+    .map(
+      (item, index) => `<li><span>${String(index + 1).padStart(2, '0')}</span>${esc(item)}</li>`
+    )
+    .join('');
 
   const ideaItems = site.writing.ideas
     .map(
@@ -574,6 +609,17 @@ function homePage(posts) {
         <h2>职业 &amp; 项目</h2>
         <a class="section-more" href="https://github.com/NGHXBXX" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
+      <div class="resume-panel" data-reveal>
+        <div class="resume-col">
+          <h3 class="resume-title">职业 / WORK</h3>
+          ${workItems}
+        </div>
+        <div class="resume-col">
+          <h3 class="resume-title">教育 / EDUCATION</h3>
+          ${eduItems}
+        </div>
+      </div>
+      <h3 class="subhead project-subhead" data-reveal>项目 / PROJECT</h3>
       <div class="project-grid">${projectCards}</div>
     </div>
   </section>
@@ -589,6 +635,10 @@ function homePage(posts) {
         <div class="writing-main">
           <p class="writing-desc" data-reveal>${esc(site.writing.description)}</p>
           ${postList}
+          <div class="article-list">
+            <h3 class="subhead" data-reveal>文章 / ARTICLES</h3>
+            ${articleLinks}
+          </div>
           <div class="ideas">
             <h3 class="subhead" data-reveal>构想 / IDEAS</h3>
             ${ideaItems}
@@ -602,6 +652,11 @@ function homePage(posts) {
             <a class="btn btn-ghost" href="${site.writing.zhihu.url}" target="_blank" rel="noopener">${esc(
               site.writing.zhihu.label
             )} <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="wechat-card" data-reveal>
+            <p class="eyebrow">WECHAT / 公众号</p>
+            <h3>${esc(site.wechat.name)}</h3>
+            <p>微信搜索「${esc(site.wechat.name)}」关注</p>
           </div>
         </aside>
       </div>
@@ -618,6 +673,10 @@ function homePage(posts) {
       <div class="chuuni-panel" data-reveal>
         <p class="chuuni-kicker">中二档案 / CHUUNI FILE</p>
         <ol class="chuuni-list">${chuuniItems}</ol>
+        <div class="chuuni-recommend">
+          <p class="chuuni-kicker">推荐 / WATCH LIST</p>
+          <ul class="recommend-list">${recommendItems}</ul>
+        </div>
         <p class="chuuni-note">— ${esc(site.chuuni.note)}</p>
       </div>
     </div>

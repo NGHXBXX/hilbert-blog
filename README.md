@@ -13,9 +13,10 @@
 - **黑夜模式（默认）**：密集 Canvas 星场、星云、北斗七星、天球轨道、地平线，追求《地。关于地球的运动》那种宏大星空感
 - **白天模式**：浅紫、粉蓝的日间渐变，不放任何插画装饰，保持干净
 - **置顶金句 + 自我介绍**：Hero 区展示「既已知道宇宙之辽阔，怎能甘心偏安于一隅」，并说明当前在做的事
-- **职业 & 项目**：EduMaster（私有）、XDU_HealthCard、Top250 Spider 三张项目卡片
-- **文章 & 构想**：知乎入口 + 三个正在形成的判断；有文章时会自动列出最新三篇
-- **中二区**：三条不打算改的宣言，以及一个巨大的「中二」水印
+- **职业 & 项目**：百度软件开发工程师、西安电子科技大学本科/硕士，以及 EduMaster 项目卡片
+- **文章 & 构想**：3 篇知乎文章 + 三个正在形成的判断；有站内文章时会自动列出最新三篇
+- **中二区**：四条中二宣言、一份推荐片单，以及一个巨大的「中二」水印
+- **公众号**：疏眠（微信搜索关注）；二维码可在拿到图片后加到写作侧栏
 - **关于页保底**：`content/about.md` 为空时，关于页会自动复用自我介绍
 - **蒸汽波滤镜**：全站叠加粉紫、青蓝渐变、细密扫描线与轻微色散，像隔着一层老屏幕
 - **主题切换**：默认深空黑夜，可切到浅紫粉蓝的白天，并记住选择
@@ -66,8 +67,10 @@ node build.mjs
 | --- | --- |
 | 名字、站点标题、描述、正式 URL | `content/site.json` |
 | 自我介绍 / 当前状态 | `content/site.json` 的 `hero.intro`、`hero.status` |
+| 简历（职业 / 教育） | `content/site.json` 的 `resume` |
 | 职业与项目卡片 | `content/site.json` 的 `projects` |
-| 文章与构想 | `content/site.json` 的 `writing`，文章在 `content/posts/*.md` |
+| 文章与构想 | `content/site.json` 的 `writing`，站内文章在 `content/posts/*.md` |
+| 公众号 | `content/site.json` 的 `wechat` |
 | 中二区 | `content/site.json` 的 `chuuni` |
 | 关于页正文 | `content/about.md`（为空时自动复用自我介绍） |
 | 置顶金句 | `content/site.json` 的 `hero.quoteLines` 与 `hero.highlight` |
