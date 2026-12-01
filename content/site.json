@@ -1,7 +1,7 @@
 {
   "title": "Hilbert",
   "owner": "Hilbert",
-  "description": "Hilbert，技术出身的独立开发者。以技术为底座，从教育出发，探索更多行业。",
+  "description": "Hilbert 的个人网站。",
   "url": "https://hilbert-blog.pages.dev",
   "hero": {
     "eyebrow": "PINNED · 置顶的一句话",
@@ -10,7 +10,6 @@
       "怎能甘心偏安于一隅。"
     ],
     "highlight": "宇宙之辽阔",
-    "intro": "技术出身的独立开发者。以技术为底座，从教育出发，探索更多行业。",
     "status": "现在：正在做 EduMaster"
   },
   "links": [
@@ -49,7 +48,11 @@
       "name": "EduMaster",
       "category": "教育科技 · 开源项目",
       "description": "教育科技项目，正在从 0 到 1 打磨。",
-      "tags": ["教育", "产品", "0 → 1"],
+      "tags": [
+        "教育",
+        "产品",
+        "0 → 1"
+      ],
       "url": "https://github.com/NGHXBXX/EduMaster"
     }
   ],
@@ -81,10 +84,6 @@
       {
         "title": "个人就是最小的产品",
         "text": "定位、能力、证据、渠道与转化，一个人也可以是一条完整链路。"
-      },
-      {
-        "title": "从教育出发，走向更大的系统",
-        "text": "先在教育里验证方法，再把它复制到更多行业。"
       }
     ]
   },
@@ -96,7 +95,6 @@
     "lines": [
       "如果规则不合理，就重写规则。",
       "先做出来，再解释。",
-      "以技术为剑，向更大的世界去。",
       "日后找人打一把鲨齿剑。"
     ],
     "recommendations": [

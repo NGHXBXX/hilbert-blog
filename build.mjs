@@ -570,7 +570,7 @@ function homePage(posts) {
       )}</p>
       <h1 class="hero-title" data-reveal>${quoteLines.join('<br>')}</h1>
       <p class="hero-signature" data-reveal>${esc(site.owner)}</p>
-      <p class="hero-intro" data-reveal>${esc(site.hero.intro)}</p>
+      ${site.hero.intro ? `<p class="hero-intro" data-reveal>${esc(site.hero.intro)}</p>` : ''}
       <p class="hero-status" data-reveal><span class="status-dot" aria-hidden="true"></span>${esc(
         site.hero.status
       )}</p>
@@ -885,7 +885,7 @@ function aboutPage(posts) {
 
   const aboutBody = about.html.trim()
     ? about.html
-    : `<p>${esc(site.hero.intro)}</p><p>${esc(site.hero.status)}</p>`;
+    : `<p>${esc(site.hero.status)}</p>`;
 
   const content = `<div class="container page">
     <header class="page-head">
