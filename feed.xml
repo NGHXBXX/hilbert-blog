@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
   <title>Hilbert</title>
-  <subtitle>Hilbert 的个人网站。</subtitle>
+  <subtitle>Hilbert，技术出身的独立开发者。以技术为底座，从教育出发，探索更多行业。</subtitle>
   <link href="https://hilbert-blog.pages.dev/feed.xml" rel="self"/>
   <link href="https://hilbert-blog.pages.dev/"/>
-  <updated>2026-11-26T09:15:03.548Z</updated>
+  <updated>2026-12-01T07:11:53.280Z</updated>
   <id>https://hilbert-blog.pages.dev/</id>
   <author>
     <name>Hilbert</name>

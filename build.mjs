@@ -308,9 +308,10 @@ function header(base, active) {
     <div class="container header-inner">
       ${brand(base)}
       <nav class="site-nav" id="site-nav" aria-label="主导航">
-        ${link('index.html', 'home', '首页')}
-        ${link('blog.html', 'blog', '文章')}
-        ${link('about.html', 'about', '关于')}
+        ${link('index.html#intro', 'intro', '介绍')}
+        ${link('index.html#projects', 'projects', '项目')}
+        ${link('index.html#writing', 'writing', '文章')}
+        ${link('index.html#chuuni', 'chuuni', '中二')}
       </nav>
       <div class="header-actions">
         <button class="theme-toggle" type="button" aria-label="切换深色模式" aria-pressed="false" title="切换深色模式">
@@ -335,9 +336,10 @@ function footer(base) {
       <nav class="footer-col" aria-label="页脚导航">
         <h2 class="footer-title">导航</h2>
         <ul class="footer-links">
-          <li><a href="${base}index.html">首页</a></li>
-          <li><a href="${base}blog.html">文章</a></li>
-          <li><a href="${base}about.html">关于</a></li>
+          <li><a href="${base}index.html#intro">介绍</a></li>
+          <li><a href="${base}index.html#projects">项目</a></li>
+          <li><a href="${base}index.html#writing">文章</a></li>
+          <li><a href="${base}index.html#chuuni">中二</a></li>
         </ul>
       </nav>
     </div>
@@ -471,33 +473,76 @@ function homePage(posts) {
     line.replace(site.hero.highlight, `<span class="mark">${esc(site.hero.highlight)}</span>`)
   );
 
-  const articleSection =
-    posts.length > 0
-      ? `<section class="section" id="latest">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <span class="section-num">01</span>
-        <h2>文章</h2>
-        <a class="section-more" href="blog.html">全部文章 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="home-grid home-grid--single">
-        <div class="home-main">
-          <div class="post-rows post-rows--standalone">
-            ${posts.map(postRow).join('\n')}
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>`
-      : '';
+  const heroLinks = site.links
+    .map(
+      (link) =>
+        `<a class="btn btn-ghost" href="${link.url}" target="_blank" rel="noopener">${esc(link.label)} <span aria-hidden="true">↗</span></a>`
+    )
+    .join('');
 
-  const content = `<section class="hero">
+  const projectCards = site.projects
+    .map((project, index) => {
+      const tags = project.tags.map((tag) => `<span class="project-tag">${esc(tag)}</span>`).join('');
+      const foot = project.private
+        ? '<span class="project-private">PRIVATE · 详情可聊</span>'
+        : `<a class="project-link" href="${project.url}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>`;
+      return `<article class="project-card${project.private ? ' is-private' : ''}" data-reveal>
+        <div class="project-top">
+          <span class="project-index">${String(index + 1).padStart(2, '0')}</span>
+          <span class="project-category">${esc(project.category)}</span>
+        </div>
+        <h3 class="project-name">${esc(project.name)}</h3>
+        <p class="project-desc">${esc(project.description)}</p>
+        <div class="project-tags">${tags}</div>
+        <div class="project-foot">${foot}</div>
+      </article>`;
+    })
+    .join('');
+
+  const postList =
+    posts.length > 0
+      ? `<div class="post-rows post-rows--standalone writing-posts">${posts
+          .slice(0, 3)
+          .map(postRow)
+          .join('')}</div>`
+      : '<p class="writing-empty">文章还在整理，最近主要写在知乎。</p>';
+
+  const ideaItems = site.writing.ideas
+    .map(
+      (idea, index) => `<div class="idea-item" data-reveal>
+        <span class="idea-index">${String(index + 1).padStart(2, '0')}</span>
+        <div class="idea-body">
+          <h3>${esc(idea.title)}</h3>
+          <p>${esc(idea.text)}</p>
+        </div>
+      </div>`
+    )
+    .join('');
+
+  const chuuniItems = site.chuuni.lines
+    .map(
+      (line, index) => `<li class="chuuni-item" data-reveal>
+        <span class="chuuni-index">${String(index + 1).padStart(2, '0')}</span>
+        <p>${esc(line)}</p>
+      </li>`
+    )
+    .join('');
+
+  const content = `<section class="hero" id="intro">
     <div class="container hero-inner">
-      <p class="eyebrow pin-label" data-reveal><span class="pin-star" aria-hidden="true">✦</span>${esc(
+      <p class="eyebrow pin-label" data-reveal><span class="pin-index">01</span><span class="pin-star" aria-hidden="true">✦</span>${esc(
         site.hero.eyebrow
       )}</p>
-      <h1 class="hero-title" data-reveal>${quoteLines.join('<br>\n      ')}</h1>
+      <h1 class="hero-title" data-reveal>${quoteLines.join('<br>')}</h1>
       <p class="hero-signature" data-reveal>${esc(site.owner)}</p>
+      <p class="hero-intro" data-reveal>${esc(site.hero.intro)}</p>
+      <p class="hero-status" data-reveal><span class="status-dot" aria-hidden="true"></span>${esc(
+        site.hero.status
+      )}</p>
+      <div class="hero-actions" data-reveal>
+        <a class="btn btn-primary" href="#projects">看项目 <span class="btn-arrow" aria-hidden="true">→</span></a>
+        ${heroLinks}
+      </div>
     </div>
     <div class="hero-constellation" aria-hidden="true">
       <svg viewBox="0 0 440 330" fill="none">
@@ -521,14 +566,69 @@ function homePage(posts) {
       </svg>
     </div>
   </section>
-${articleSection}`;
+
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="section-num">02</span>
+        <h2>职业 &amp; 项目</h2>
+        <a class="section-more" href="https://github.com/NGHXBXX" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="project-grid">${projectCards}</div>
+    </div>
+  </section>
+
+  <section class="section" id="writing">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="section-num">03</span>
+        <h2>文章 &amp; 构想</h2>
+        <a class="section-more" href="blog.html">全部文章 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="writing-grid">
+        <div class="writing-main">
+          <p class="writing-desc" data-reveal>${esc(site.writing.description)}</p>
+          ${postList}
+          <div class="ideas">
+            <h3 class="subhead" data-reveal>构想 / IDEAS</h3>
+            ${ideaItems}
+          </div>
+        </div>
+        <aside class="writing-side">
+          <div class="zhihu-card" data-reveal>
+            <p class="eyebrow">ZHIHU / 写作</p>
+            <h3>在知乎写作</h3>
+            <p>技术、行业，以及正在形成中的判断。</p>
+            <a class="btn btn-ghost" href="${site.writing.zhihu.url}" target="_blank" rel="noopener">${esc(
+              site.writing.zhihu.label
+            )} <span aria-hidden="true">↗</span></a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="chuuni">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="section-num">04</span>
+        <h2>中二区</h2>
+        <span class="section-meta">NEVER GROW UP</span>
+      </div>
+      <div class="chuuni-panel" data-reveal>
+        <p class="chuuni-kicker">中二档案 / CHUUNI FILE</p>
+        <ol class="chuuni-list">${chuuniItems}</ol>
+        <p class="chuuni-note">— ${esc(site.chuuni.note)}</p>
+      </div>
+    </div>
+  </section>`;
 
   return layout({
     title: site.title,
     description: site.description,
     pathname: '/',
     content,
-    active: 'home',
+    active: 'intro',
     bodyClass: 'page-home',
   });
 }
@@ -552,7 +652,7 @@ function blogPage(posts) {
       description: `${site.owner} 的文章。`,
       pathname: '/blog.html',
       content,
-      active: 'blog',
+      active: 'writing',
       bodyClass: 'page-blog',
     });
   }
@@ -609,7 +709,7 @@ function blogPage(posts) {
     description: `${site.owner} 的文章。`,
     pathname: '/blog.html',
     content,
-    active: 'blog',
+    active: 'writing',
     bodyClass: 'page-blog',
   });
 }
@@ -705,7 +805,7 @@ ${post.html}
     description: post.excerpt,
     pathname: `/${post.url}`,
     content,
-    active: 'blog',
+    active: 'writing',
     bodyClass: 'page-post',
     progress: true,
     head: `<meta property="article:published_time" content="${post.dateISO}">
@@ -724,14 +824,18 @@ function aboutPage(posts) {
     ? renderMarkdown(fs.readFileSync(aboutPath, 'utf8'))
     : { html: '' };
 
+  const aboutBody = about.html.trim()
+    ? about.html
+    : `<p>${esc(site.hero.intro)}</p><p>${esc(site.hero.status)}</p>`;
+
   const content = `<div class="container page">
     <header class="page-head">
       <p class="eyebrow" data-reveal>ABOUT</p>
       <h1 class="page-title" data-reveal>${esc(site.owner)}</h1>
     </header>
-    ${about.html.trim() ? `<div class="about-main post-body" data-reveal>
-${about.html}
-</div>` : ''}
+    <div class="about-main post-body" data-reveal>
+${aboutBody}
+    </div>
   </div>`;
 
   return layout({

@@ -1,7 +1,7 @@
 {
   "title": "Hilbert",
   "owner": "Hilbert",
-  "description": "Hilbert 的个人网站。",
+  "description": "Hilbert，技术出身的独立开发者。以技术为底座，从教育出发，探索更多行业。",
   "url": "https://hilbert-blog.pages.dev",
   "hero": {
     "eyebrow": "PINNED · 置顶的一句话",
@@ -9,6 +9,71 @@
       "既已知道宇宙之辽阔，",
       "怎能甘心偏安于一隅。"
     ],
-    "highlight": "宇宙之辽阔"
+    "highlight": "宇宙之辽阔",
+    "intro": "技术出身的独立开发者。以技术为底座，从教育出发，探索更多行业。",
+    "status": "现在：正在做 EduMaster"
+  },
+  "links": [
+    {
+      "label": "知乎",
+      "url": "https://www.zhihu.com/people/nan-gong-han-xia-85"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/NGHXBXX"
+    }
+  ],
+  "projects": [
+    {
+      "name": "EduMaster",
+      "category": "教育科技 · 私有项目",
+      "description": "从 0 到 1 打磨中的教育产品。仓库暂不公开，细节可以聊。",
+      "tags": ["教育", "产品", "0 → 1"],
+      "status": "进行中",
+      "private": true
+    },
+    {
+      "name": "XDU_HealthCard",
+      "category": "校园工具 · 开源",
+      "description": "西电健康卡（疫情通）自动提交工具，把重复操作交给脚本。",
+      "tags": ["自动化", "微信小程序"],
+      "url": "https://github.com/NGHXBXX/XDU_HealthCard"
+    },
+    {
+      "name": "Top250 Spider",
+      "category": "数据采集 · 开源",
+      "description": "采集豆瓣 Top250 电影信息的小型爬虫，练习数据清洗与结构化。",
+      "tags": ["爬虫", "数据"],
+      "url": "https://github.com/NGHXBXX/-Top250spider"
+    }
+  ],
+  "writing": {
+    "description": "技术、行业，以及正在形成中的判断。文章主要发在知乎。",
+    "zhihu": {
+      "label": "知乎主页",
+      "url": "https://www.zhihu.com/people/nan-gong-han-xia-85"
+    },
+    "ideas": [
+      {
+        "title": "技术如何重做一个行业",
+        "text": "不是做一个更好的工具，而是重新设计行业里的流程。"
+      },
+      {
+        "title": "个人就是最小的产品",
+        "text": "定位、能力、证据、渠道与转化，一个人也可以是一条完整链路。"
+      },
+      {
+        "title": "从教育出发，走向更大的系统",
+        "text": "先在教育里验证方法，再把它复制到更多行业。"
+      }
+    ]
+  },
+  "chuuni": {
+    "lines": [
+      "如果规则不合理，就重写规则。",
+      "先做出来，再解释。",
+      "以技术为剑，向更大的世界去。"
+    ],
+    "note": "写给十年后的自己"
   }
 }
