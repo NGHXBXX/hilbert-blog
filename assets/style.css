@@ -3859,6 +3859,159 @@ section[id] {
   outline-offset: 4px;
 }
 
+
+/* ---------- 25. 弹弓小游戏 ---------- */
+.game-panel {
+  margin-top: 22px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.game-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.game-head .eyebrow {
+  margin: 0 0 8px;
+}
+
+.game-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.6vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.game-hint {
+  max-width: 31em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.8;
+  text-align: right;
+}
+
+.game-stage {
+  position: relative;
+  height: clamp(290px, 38vw, 470px);
+  overflow: hidden;
+  border: 1px solid rgba(160, 185, 255, 0.18);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 68% 30%, rgba(115, 88, 220, 0.2), transparent 58%),
+    radial-gradient(ellipse at 22% 82%, rgba(60, 140, 200, 0.1), transparent 55%),
+    linear-gradient(180deg, #090e21 0%, #05070f 100%);
+}
+
+.game-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+#slingshot-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#slingshot-canvas:active {
+  cursor: grabbing;
+}
+
+.game-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+.game-bar strong {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.game-status {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.game-reset {
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.game-reset:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+[data-theme="light"] .game-panel {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+@media (max-width: 640px) {
+  .game-panel {
+    padding: 20px 16px;
+  }
+
+  .game-head {
+    display: block;
+  }
+
+  .game-hint {
+    margin-top: 10px;
+    text-align: left;
+  }
+
+  .game-stage {
+    height: 300px;
+  }
+
+  .game-bar {
+    gap: 8px 16px;
+  }
+
+  .game-status {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .game-reset {
+    margin-left: auto;
+  }
+}
+
 /* ---------- 16. 打印 ---------- */
 @media print {
   body::before,

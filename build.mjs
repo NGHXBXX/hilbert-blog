@@ -418,6 +418,7 @@ ${content}
   </main>
   ${footer(base)}
   <script src="${base}assets/main.js" defer></script>
+  ${bodyClass === 'page-home' ? `<script src="${base}assets/game.js" defer></script>` : ''}
 </body>
 </html>`;
 }
@@ -685,6 +686,24 @@ function homePage(posts) {
           <ul class="recommend-list">${recommendItems}</ul>
         </div>
         <p class="chuuni-note">— ${esc(site.chuuni.note)}</p>
+      </div>
+      <div class="game-panel" id="game" data-reveal>
+        <div class="game-head">
+          <div>
+            <p class="eyebrow">ARCADE / 中二彩蛋</p>
+            <h3>弹弓实验</h3>
+          </div>
+          <p class="game-hint">拖动左侧光球，松手发射，打中右侧星核。共 3 发。</p>
+        </div>
+        <div class="game-stage">
+          <canvas id="slingshot-canvas" aria-label="弹弓打靶小游戏"></canvas>
+        </div>
+        <div class="game-bar">
+          <span>得分 <strong data-game-score>0</strong></span>
+          <span>剩余 <strong data-game-shots>3</strong></span>
+          <span class="game-status" data-game-status aria-live="polite">拖动光球瞄准</span>
+          <button class="game-reset" type="button" data-game-reset>重开</button>
+        </div>
       </div>
     </div>
   </section>`;
