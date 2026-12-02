@@ -388,30 +388,6 @@
       vx: 0,
       vy: 0,
     });
-    level.blocks.push(
-      {
-        x: level.target.baseX - 96,
-        y: level.target.baseY - 26,
-        w: 18,
-        h: 72,
-        kind: 'wood',
-        wood: true,
-        sleeping: true,
-        vx: 0,
-        vy: 0,
-      },
-      {
-        x: level.target.baseX + 78,
-        y: level.target.baseY - 26,
-        w: 18,
-        h: 72,
-        kind: 'wood',
-        wood: true,
-        sleeping: true,
-        vx: 0,
-        vy: 0,
-      }
-    );
 
     applyMotion();
     resetBall();
