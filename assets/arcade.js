@@ -32,7 +32,7 @@
   });
 
   const LEVELS = [
-    L(1, '第一次发射', '星核被木墙挡住；先打木头让它倒塌。'),
+    L(1, '第一次发射', '星核在木塔上；打塌木塔让它掉下来。'),
     L(2, '越过山丘', '低处的方块只是风景。', {
       target: T(900, 240),
       blocks: [S(620, 500, 340, 26)],
@@ -374,35 +374,43 @@
     }
     level.target.baseX = level.target.x;
     level.target.baseY = level.target.y;
+    level.target.vy = 0;
 
-    const coverWidth = 240;
-    level.blocks.push({
-      x: level.target.baseX - coverWidth / 2,
-      y: level.target.baseY - 84,
-      w: coverWidth,
-      h: 18,
-      kind: 'wood',
-      wood: true,
-      cover: true,
-      verticalOnly: true,
-      sleeping: true,
-      vx: 0,
-      vy: 0,
-    });
-
-    const pillarTop = level.target.baseY - 110;
-    level.blocks.push({
-      x: level.target.baseX - 92,
-      y: pillarTop,
-      w: 24,
-      h: WORLD.ground - pillarTop,
-      kind: 'wood',
-      wood: true,
-      pillar: true,
-      sleeping: true,
-      vx: 0,
-      vy: 0,
-    });
+    if (level.target.move) {
+      const coverWidth = 240;
+      level.blocks.push({
+        x: level.target.baseX - coverWidth / 2,
+        y: level.target.baseY - 84,
+        w: coverWidth,
+        h: 18,
+        kind: 'wood',
+        wood: true,
+        cover: true,
+        verticalOnly: true,
+        sleeping: true,
+        vx: 0,
+        vy: 0,
+      });
+    } else {
+      const tx = level.target.baseX;
+      const starBottom = level.target.baseY + level.target.r;
+      const towerHeight = WORLD.ground - starBottom;
+      const rows = Math.max(2, Math.min(4, Math.round(towerHeight / 90)));
+      const rowH = towerHeight / rows;
+      for (let i = 0; i < rows; i += 1) {
+        level.blocks.push({
+          x: tx - 34,
+          y: starBottom + i * rowH,
+          w: 68,
+          h: rowH - 1,
+          kind: 'wood',
+          wood: true,
+          sleeping: true,
+          vx: 0,
+          vy: 0,
+        });
+      }
+    }
 
     applyMotion();
     resetBall();
@@ -573,7 +581,7 @@
     ball.vy *= 0.82;
 
     if (block.wood) {
-      wakeAllWood();
+      block.sleeping = false;
       if (!block.verticalOnly) block.vx += nx * 0.55;
       block.vy += ny * 0.3;
       spawnBurst(ball.x, ball.y, 'rgba(255, 205, 140, 0.7)', 7);
@@ -644,6 +652,7 @@
   }
 
   function blockHitsTarget(block) {
+    if (Math.hypot(block.vx, block.vy) < 1.2) return false;
     const closestX = clamp(level.target.x, block.x, block.x + block.w);
     const closestY = clamp(level.target.y, block.y, block.y + block.h);
     const dx = level.target.x - closestX;
@@ -651,8 +660,43 @@
     return dx * dx + dy * dy <= level.target.r * level.target.r;
   }
 
+  function blockSupported(block) {
+    const bottom = block.y + block.h;
+    if (bottom >= WORLD.ground - 0.6) return true;
+    for (const other of level.blocks) {
+      if (other === block) continue;
+      if (
+        Math.abs(other.y - bottom) <= 4 &&
+        block.x < other.x + other.w &&
+        block.x + block.w > other.x
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function targetSupported() {
+    const bottom = level.target.y + level.target.r;
+    if (bottom >= WORLD.ground - 0.6) return true;
+    for (const block of level.blocks) {
+      if (
+        Math.abs(block.y - bottom) <= 5 &&
+        level.target.x > block.x - 6 &&
+        level.target.x < block.x + block.w + 6
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function updateBlocks(dt) {
     if (state === 'win' || state === 'fail') return;
+
+    for (const block of level.blocks) {
+      if (block.sleeping && !blockSupported(block)) block.sleeping = false;
+    }
 
     const awake = [];
     for (const block of level.blocks) {
@@ -714,6 +758,20 @@
           const swap = a.vy;
           a.vy = b.vy * 0.85;
           b.vy = swap * 0.85;
+        }
+      }
+    }
+
+    if (!level.target.move) {
+      if (targetSupported()) {
+        level.target.vy = 0;
+      } else {
+        level.target.vy += level.gravity * 0.9 * dt;
+        level.target.y += level.target.vy * dt;
+        if (level.target.y + level.target.r >= WORLD.ground) {
+          level.target.y = WORLD.ground - level.target.r;
+          winLevel();
+          return;
         }
       }
     }
