@@ -32,7 +32,7 @@
   });
 
   const LEVELS = [
-    L(1, '第一次发射', '星核有护盾；先打上方木头，让它掉下来。'),
+    L(1, '第一次发射', '星核被木墙挡住；先打木头让它倒塌。'),
     L(2, '越过山丘', '低处的方块只是风景。', {
       target: T(900, 240),
       blocks: [S(620, 500, 340, 26)],
@@ -390,6 +390,20 @@
       vy: 0,
     });
 
+    const pillarTop = level.target.baseY - 110;
+    level.blocks.push({
+      x: level.target.baseX - 92,
+      y: pillarTop,
+      w: 24,
+      h: WORLD.ground - pillarTop,
+      kind: 'wood',
+      wood: true,
+      pillar: true,
+      sleeping: true,
+      vx: 0,
+      vy: 0,
+    });
+
     applyMotion();
     resetBall();
     updateHUD();
@@ -560,12 +574,8 @@
 
     if (block.wood) {
       wakeAllWood();
-      if (!block.chainTouched) {
-        block.chainTouched = true;
-        woodHits += 1;
-      }
-      if (!block.verticalOnly) block.vx += nx * 0.5;
-      block.vy += ny * 0.28;
+      if (!block.verticalOnly) block.vx += nx * 0.55;
+      block.vy += ny * 0.3;
       spawnBurst(ball.x, ball.y, 'rgba(255, 205, 140, 0.7)', 7);
       setStatus('打中木头，触发连锁');
     }
@@ -610,30 +620,13 @@
     }
   }
 
-  function checkTargetShield() {
+  function checkTarget() {
     const dx = ball.x - level.target.x;
     const dy = ball.y - level.target.y;
-    const minDistance = ball.r + level.target.r + 10;
-    if (dx * dx + dy * dy > minDistance * minDistance) return;
-
-    if (woodHits >= 1) {
+    const radius = ball.r + level.target.r;
+    if (dx * dx + dy * dy <= radius * radius) {
       winLevel();
-      return;
     }
-
-    const distance = Math.hypot(dx, dy) || 0.001;
-    const nx = dx / distance;
-    const ny = dy / distance;
-    ball.x = level.target.x + nx * minDistance;
-    ball.y = level.target.y + ny * minDistance;
-    const normalVelocity = ball.vx * nx + ball.vy * ny;
-    if (normalVelocity < 0) {
-      ball.vx -= normalVelocity * 1.5 * nx;
-      ball.vy -= normalVelocity * 1.5 * ny;
-    }
-    ball.vx *= 0.35;
-    ball.vy *= 0.35;
-    setStatus('星核有护盾：球直接打不动，先打木头');
   }
 
   function bounceGround() {
@@ -772,7 +765,7 @@
 
     checkPortals();
     checkBlocks();
-    checkTargetShield();
+    checkTarget();
     if (state !== 'fly') return;
     checkTrampolines();
     bounceGround();
@@ -1033,18 +1026,6 @@
     const target = level.target;
     const pulse = 1 + Math.sin(levelTime * 3.2) * 0.06;
     const r = target.r * pulse;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(target.x, target.y, target.r + 11, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(120, 220, 255, 0.38)';
-    ctx.setLineDash([4, 6]);
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(80, 170, 255, 0.035)';
-    ctx.fill();
-    ctx.restore();
 
     ctx.save();
     ctx.translate(target.x, target.y);

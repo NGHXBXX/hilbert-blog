@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>星核实验场 · Hilbert</title>
-  <meta name="description" content="Hilbert 的 50 关弹弓物理小游戏：星核有护盾，必须打中木头、让木头砸中星核。">
+  <meta name="description" content="Hilbert 的 50 关弹弓物理小游戏：星核被木结构挡住，打中木头让它倒塌砸中星核。">
   <meta name="author" content="Hilbert">
   <meta name="theme-color" content="#05060d">
   <meta name="color-scheme" content="dark">
@@ -12,7 +12,7 @@
   <link rel="canonical" href="https://hilbert-blog.pages.dev/game.html">
   <meta property="og:site_name" content="Hilbert">
   <meta property="og:title" content="星核实验场 · Hilbert">
-  <meta property="og:description" content="50 关原创弹弓物理小游戏，星核有护盾，必须用木头砸中它。">
+  <meta property="og:description" content="50 关原创弹弓物理小游戏，星核被木结构挡住，要打塌木头砸中它。">
   <meta property="og:url" content="https://hilbert-blog.pages.dev/game.html">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="assets/style.css">
@@ -40,7 +40,7 @@
     <div class="arcade-hud" aria-live="polite">
       <span class="arcade-level-name" data-level-name>第一次发射</span>
       <span>剩余核心 <strong data-shots>3</strong></span>
-      <span class="arcade-status" data-status>球弹力很小，先打木头触发连锁</span>
+      <span class="arcade-status" data-status>先打中木头，让它倒塌砸星核</span>
     </div>
 
     <div class="arcade-stage">
@@ -56,12 +56,12 @@
       </div>
     </div>
 
-    <p class="arcade-rule">球自身的弹力很小，直接打星核会被护盾弹开。木头有弹性：打中木头触发连锁，木头会撞向星核。</p>
-    <p class="arcade-hint" data-hint>先打中上方木头，触发它掉下去撞星核。</p>
+    <p class="arcade-rule">球自身弹力很小。星核被木结构挡住，直接打会被木头挡下；打中木头让它倒塌，连锁砸中星核。</p>
+    <p class="arcade-hint" data-hint>先打中木墙，让它倒塌砸星核。</p>
 
     <div class="arcade-controls">
       <button class="arcade-button" type="button" data-prev>← 上一关</button>
-      <span class="arcade-tip">球弹力小，借木头反弹与连锁；共 3 发。</span>
+      <span class="arcade-tip">球弹力小，打塌木头连锁；共 3 发。</span>
       <button class="arcade-button" type="button" data-next>下一关 →</button>
     </div>
   </main>
