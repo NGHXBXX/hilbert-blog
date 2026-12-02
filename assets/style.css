@@ -4012,6 +4012,26 @@ section[id] {
   }
 }
 
+
+.game-full-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.game-full-link:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
 /* ---------- 16. 打印 ---------- */
 @media print {
   body::before,

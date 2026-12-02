@@ -704,6 +704,7 @@ function homePage(posts) {
           <span class="game-status" data-game-status aria-live="polite">拖动光球瞄准</span>
           <button class="game-reset" type="button" data-game-reset>重开</button>
         </div>
+        <a class="game-full-link" href="game.html">进入 50 关完整版 <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>`;
@@ -998,6 +999,7 @@ function sitemap(posts) {
     { loc: '/', lastmod: posts[0]?.dateISO || today },
     { loc: '/blog.html', lastmod: posts[0]?.dateISO || today },
     { loc: '/about.html', lastmod: today },
+    { loc: '/game.html', lastmod: today },
     ...posts.map((post) => ({ loc: `/${post.url}`, lastmod: post.dateISO })),
   ];
 

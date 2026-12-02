@@ -9,6 +9,6 @@ node build.mjs
 echo "→ 整理 _site"
 rm -rf _site
 mkdir -p _site
-cp -R index.html blog.html about.html 404.html posts assets feed.xml sitemap.xml robots.txt .nojekyll _site/
+cp -R index.html blog.html about.html 404.html game.html posts assets feed.xml sitemap.xml robots.txt .nojekyll _site/
 
 echo "✓ 已生成 _site/"
