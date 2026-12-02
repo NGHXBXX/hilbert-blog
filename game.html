@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>星核实验场 · Hilbert</title>
-  <meta name="description" content="Hilbert 的 50 关弹弓物理小游戏：用各种奇怪的方式击碎星核。">
+  <meta name="description" content="Hilbert 的 50 关弹弓物理小游戏：星核有护盾，必须打中木头、让木头砸中星核。">
   <meta name="author" content="Hilbert">
   <meta name="theme-color" content="#05060d">
   <meta name="color-scheme" content="dark">
@@ -12,7 +12,7 @@
   <link rel="canonical" href="https://hilbert-blog.pages.dev/game.html">
   <meta property="og:site_name" content="Hilbert">
   <meta property="og:title" content="星核实验场 · Hilbert">
-  <meta property="og:description" content="50 关原创弹弓物理小游戏，用各种奇怪的方式击碎星核。">
+  <meta property="og:description" content="50 关原创弹弓物理小游戏，星核有护盾，必须用木头砸中它。">
   <meta property="og:url" content="https://hilbert-blog.pages.dev/game.html">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="assets/style.css">
@@ -40,11 +40,11 @@
     <div class="arcade-hud" aria-live="polite">
       <span class="arcade-level-name" data-level-name>第一次发射</span>
       <span>剩余核心 <strong data-shots>3</strong></span>
-      <span class="arcade-status" data-status>拖动左侧核心，松手发射</span>
+      <span class="arcade-status" data-status>拖动核心，先打木头</span>
     </div>
 
     <div class="arcade-stage">
-      <canvas id="arcade-canvas" aria-label="星核实验场：拖动左侧核心，松手发射，击碎星核"></canvas>
+      <canvas id="arcade-canvas" aria-label="星核实验场：拖动核心，先打木头，击碎星核"></canvas>
       <div class="arcade-overlay" data-overlay hidden>
         <p class="arcade-kicker" data-overlay-kicker>LEVEL CLEAR</p>
         <h2 data-overlay-title>星核击碎</h2>
@@ -56,11 +56,12 @@
       </div>
     </div>
 
-    <p class="arcade-hint" data-hint>瞄准星核，松手。</p>
+    <p class="arcade-rule">星核有护盾，直接命中无效；先打中木头，让木头砸中星核。</p>
+    <p class="arcade-hint" data-hint>先打上方木头，让它掉下来。</p>
 
     <div class="arcade-controls">
       <button class="arcade-button" type="button" data-prev>← 上一关</button>
-      <span class="arcade-tip">拖动左侧核心，拉得越远力度越大；共 3 发。</span>
+      <span class="arcade-tip">打中木头，木头砸中星核；共 3 发。</span>
       <button class="arcade-button" type="button" data-next>下一关 →</button>
     </div>
   </main>

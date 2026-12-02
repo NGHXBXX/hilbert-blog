@@ -32,7 +32,7 @@
   });
 
   const LEVELS = [
-    L(1, '第一次发射', '瞄准星核，松手。'),
+    L(1, '第一次发射', '星核有护盾；先打上方木头，让它掉下来。'),
     L(2, '越过山丘', '低处的方块只是风景。', {
       target: T(900, 240),
       blocks: [S(620, 500, 340, 26)],
@@ -337,7 +337,7 @@
   function applyMotion() {
     const t = levelTime;
     for (const block of level.blocks) {
-      if (!block.move) continue;
+      if (!block.move || !block.sleeping) continue;
       const move = block.move;
       const offset = Math.sin(t * move.speed + (move.phase || 0)) * move.amp;
       if (move.axis === 'x') block.x = block.baseX + offset;
@@ -366,9 +366,53 @@
     for (const block of level.blocks) {
       block.baseX = block.baseX ?? block.x;
       block.baseY = block.baseY ?? block.y;
+      block.wood = block.kind !== 'breakable';
+      block.sleeping = true;
+      block.vx = 0;
+      block.vy = 0;
     }
     level.target.baseX = level.target.x;
     level.target.baseY = level.target.y;
+
+    const coverWidth = 240;
+    level.blocks.push({
+      x: level.target.baseX - coverWidth / 2,
+      y: level.target.baseY - 84,
+      w: coverWidth,
+      h: 18,
+      kind: 'wood',
+      wood: true,
+      cover: true,
+      verticalOnly: true,
+      sleeping: true,
+      vx: 0,
+      vy: 0,
+    });
+    level.blocks.push(
+      {
+        x: level.target.baseX - 96,
+        y: level.target.baseY - 26,
+        w: 18,
+        h: 72,
+        kind: 'wood',
+        wood: true,
+        sleeping: true,
+        vx: 0,
+        vy: 0,
+      },
+      {
+        x: level.target.baseX + 78,
+        y: level.target.baseY - 26,
+        w: 18,
+        h: 72,
+        kind: 'wood',
+        wood: true,
+        sleeping: true,
+        vx: 0,
+        vy: 0,
+      }
+    );
+
     applyMotion();
     resetBall();
     updateHUD();
@@ -389,7 +433,7 @@
     shotTime = 0;
     portalCooldown = 0;
     trail = [];
-    setStatus('拖动左侧核心，松手发射');
+    setStatus('拖动核心，先打木头');
     updateHUD();
   }
 
@@ -519,7 +563,7 @@
         'rgba(170, 225, 255, 0.85)',
         20
       );
-      setStatus('玻璃碎了');
+      setStatus('玻璃碎了，找木头');
       return true;
     }
 
@@ -528,12 +572,18 @@
     ball.y += ny * overlap;
     const normalVelocity = ball.vx * nx + ball.vy * ny;
     if (normalVelocity < 0) {
-      ball.vx -= normalVelocity * 1.65 * nx;
-      ball.vy -= normalVelocity * 1.65 * ny;
+      ball.vx -= normalVelocity * 0.65 * nx;
+      ball.vy -= normalVelocity * 0.65 * ny;
     }
-    ball.vx *= 0.82;
-    ball.vy *= 0.82;
-    setStatus('撞墙了，继续');
+    ball.vx *= 0.78;
+    ball.vy *= 0.78;
+
+    if (block.wood) {
+      wakeAllWood();
+      if (!block.verticalOnly) block.vx += nx * 0.35;
+      block.vy += ny * 0.2;
+      setStatus('打中木头，等它砸下去');
+    }
     return true;
   }
 
@@ -575,20 +625,69 @@
     }
   }
 
-  function checkTarget() {
+  function checkTargetShield() {
     const dx = ball.x - level.target.x;
     const dy = ball.y - level.target.y;
-    if (dx * dx + dy * dy <= (ball.r + level.target.r) * (ball.r + level.target.r)) {
-      winLevel();
+    const minDistance = ball.r + level.target.r + 10;
+    if (dx * dx + dy * dy > minDistance * minDistance) return;
+
+    const distance = Math.hypot(dx, dy) || 0.001;
+    const nx = dx / distance;
+    const ny = dy / distance;
+    ball.x = level.target.x + nx * minDistance;
+    ball.y = level.target.y + ny * minDistance;
+    const normalVelocity = ball.vx * nx + ball.vy * ny;
+    if (normalVelocity < 0) {
+      ball.vx -= normalVelocity * 1.7 * nx;
+      ball.vy -= normalVelocity * 1.7 * ny;
     }
+    ball.vx *= 0.55;
+    ball.vy *= 0.55;
+    setStatus('星核有护盾，得用木头砸');
   }
 
   function bounceGround() {
     if (ball.y + ball.r <= WORLD.ground) return;
     ball.y = WORLD.ground - ball.r;
-    if (ball.vy > 0) ball.vy *= -0.35;
+    if (ball.vy > 0) ball.vy *= -0.16;
     ball.vx *= 0.84;
     if (Math.abs(ball.vy) < 0.75) ball.vy = 0;
+  }
+
+  function wakeAllWood() {
+    for (const block of level.blocks) {
+      if (block.wood) block.sleeping = false;
+    }
+  }
+
+  function blockHitsTarget(block) {
+    const closestX = clamp(level.target.x, block.x, block.x + block.w);
+    const closestY = clamp(level.target.y, block.y, block.y + block.h);
+    const dx = level.target.x - closestX;
+    const dy = level.target.y - closestY;
+    return dx * dx + dy * dy <= level.target.r * level.target.r;
+  }
+
+  function updateBlocks(dt) {
+    if (state === 'win' || state === 'fail') return;
+    for (const block of level.blocks) {
+      if (block.sleeping) continue;
+      block.vy += level.gravity * 0.8 * dt;
+      if (!block.verticalOnly) block.x += block.vx * dt;
+      block.y += block.vy * dt;
+
+      if (block.y + block.h > WORLD.ground) {
+        block.y = WORLD.ground - block.h;
+        if (block.vy > 0) block.vy *= -0.18;
+        block.vx *= 0.8;
+        if (Math.abs(block.vy) < 0.7) block.vy = 0;
+      }
+
+      if (blockHitsTarget(block)) {
+        winLevel();
+        return;
+      }
+    }
   }
 
   function updatePhysics(dt) {
@@ -601,6 +700,8 @@
       particle.life -= dt;
     }
     particles = particles.filter((particle) => particle.life > 0);
+    updateBlocks(dt);
+    if (state === 'win' || state === 'fail') return;
 
     if (state === 'between') {
       betweenTimer -= dt;
@@ -635,7 +736,7 @@
 
     checkPortals();
     checkBlocks();
-    checkTarget();
+    checkTargetShield();
     if (state !== 'fly') return;
     checkTrampolines();
     bounceGround();
@@ -846,12 +947,19 @@
   function drawBlocks() {
     for (const block of level.blocks) {
       const breakable = block.kind === 'breakable';
+      const wood = Boolean(block.wood);
       const moving = Boolean(block.move);
       ctx.save();
       if (breakable) {
         ctx.fillStyle = 'rgba(120, 205, 255, 0.13)';
         ctx.strokeStyle = 'rgba(160, 230, 255, 0.75)';
         ctx.setLineDash([5, 4]);
+      } else if (wood) {
+        const gradient = ctx.createLinearGradient(block.x, block.y, block.x, block.y + block.h);
+        gradient.addColorStop(0, block.cover ? 'rgba(238, 190, 126, 0.55)' : 'rgba(195, 146, 88, 0.42)');
+        gradient.addColorStop(1, 'rgba(112, 76, 46, 0.4)');
+        ctx.fillStyle = gradient;
+        ctx.strokeStyle = 'rgba(250, 211, 156, 0.62)';
       } else {
         ctx.fillStyle = 'rgba(126, 106, 205, 0.3)';
         ctx.strokeStyle = 'rgba(185, 165, 255, 0.45)';
@@ -859,6 +967,17 @@
       ctx.lineWidth = 1.4;
       ctx.fillRect(block.x, block.y, block.w, block.h);
       ctx.strokeRect(block.x, block.y, block.w, block.h);
+      if (wood) {
+        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(255, 226, 180, 0.2)';
+        ctx.lineWidth = 1;
+        for (let x = block.x + 18; x < block.x + block.w - 10; x += 34) {
+          ctx.beginPath();
+          ctx.moveTo(x, block.y + 4);
+          ctx.lineTo(x + 8, block.y + block.h - 4);
+          ctx.stroke();
+        }
+      }
       if (moving) {
         ctx.setLineDash([]);
         ctx.strokeStyle = 'rgba(210, 190, 255, 0.65)';
@@ -878,6 +997,19 @@
     const target = level.target;
     const pulse = 1 + Math.sin(levelTime * 3.2) * 0.06;
     const r = target.r * pulse;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.r + 11, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(120, 220, 255, 0.38)';
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(80, 170, 255, 0.035)';
+    ctx.fill();
+    ctx.restore();
+
     ctx.save();
     ctx.translate(target.x, target.y);
     ctx.rotate(levelTime * 0.8);

@@ -428,6 +428,20 @@ body.arcade-page::after {
   color: var(--faint);
 }
 
+
+.arcade-rule {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-wash);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+
 @media (max-width: 860px) {
   .arcade-top {
     gap: 12px;
