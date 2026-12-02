@@ -279,6 +279,7 @@
   let level = LEVELS[0];
   let levelTime = 0;
   let shots = 3;
+  let woodHits = 0;
   let state = 'aim';
   let ball = null;
   let dragging = false;
@@ -405,11 +406,12 @@
       r: BALL_RADIUS,
     };
     state = 'aim';
+    woodHits = 0;
     settleFrames = 0;
     shotTime = 0;
     portalCooldown = 0;
     trail = [];
-    setStatus('拖动核心，先打木头');
+    setStatus('拖动核心：球弹力小，先找木头');
     updateHUD();
   }
 
@@ -485,6 +487,8 @@
     ball.vx = (WORLD.slingX - ball.x) * LAUNCH_POWER;
     ball.vy = (WORLD.slingY - ball.y) * LAUNCH_POWER;
     shots -= 1;
+    woodHits = 0;
+    for (const block of level.blocks) block.chainTouched = false;
     state = 'fly';
     shotTime = 0;
     settleFrames = 0;
@@ -548,17 +552,22 @@
     ball.y += ny * overlap;
     const normalVelocity = ball.vx * nx + ball.vy * ny;
     if (normalVelocity < 0) {
-      ball.vx -= normalVelocity * 0.65 * nx;
-      ball.vy -= normalVelocity * 0.65 * ny;
+      ball.vx -= normalVelocity * 0.55 * nx;
+      ball.vy -= normalVelocity * 0.55 * ny;
     }
-    ball.vx *= 0.78;
-    ball.vy *= 0.78;
+    ball.vx *= 0.82;
+    ball.vy *= 0.82;
 
     if (block.wood) {
       wakeAllWood();
-      if (!block.verticalOnly) block.vx += nx * 0.35;
-      block.vy += ny * 0.2;
-      setStatus('打中木头，等它砸下去');
+      if (!block.chainTouched) {
+        block.chainTouched = true;
+        woodHits += 1;
+      }
+      if (!block.verticalOnly) block.vx += nx * 0.5;
+      block.vy += ny * 0.28;
+      spawnBurst(ball.x, ball.y, 'rgba(255, 205, 140, 0.7)', 7);
+      setStatus('打中木头，触发连锁');
     }
     return true;
   }
@@ -607,6 +616,11 @@
     const minDistance = ball.r + level.target.r + 10;
     if (dx * dx + dy * dy > minDistance * minDistance) return;
 
+    if (woodHits >= 1) {
+      winLevel();
+      return;
+    }
+
     const distance = Math.hypot(dx, dy) || 0.001;
     const nx = dx / distance;
     const ny = dy / distance;
@@ -614,19 +628,19 @@
     ball.y = level.target.y + ny * minDistance;
     const normalVelocity = ball.vx * nx + ball.vy * ny;
     if (normalVelocity < 0) {
-      ball.vx -= normalVelocity * 1.7 * nx;
-      ball.vy -= normalVelocity * 1.7 * ny;
+      ball.vx -= normalVelocity * 1.5 * nx;
+      ball.vy -= normalVelocity * 1.5 * ny;
     }
-    ball.vx *= 0.55;
-    ball.vy *= 0.55;
-    setStatus('星核有护盾，得用木头砸');
+    ball.vx *= 0.35;
+    ball.vy *= 0.35;
+    setStatus('星核有护盾：球直接打不动，先打木头');
   }
 
   function bounceGround() {
     if (ball.y + ball.r <= WORLD.ground) return;
     ball.y = WORLD.ground - ball.r;
-    if (ball.vy > 0) ball.vy *= -0.16;
-    ball.vx *= 0.84;
+    if (ball.vy > 0) ball.vy *= -0.07;
+    ball.vx *= 0.82;
     if (Math.abs(ball.vy) < 0.75) ball.vy = 0;
   }
 
@@ -646,22 +660,68 @@
 
   function updateBlocks(dt) {
     if (state === 'win' || state === 'fail') return;
+
+    const awake = [];
     for (const block of level.blocks) {
       if (block.sleeping) continue;
-      block.vy += level.gravity * 0.8 * dt;
+      block.vy += level.gravity * 0.85 * dt;
       if (!block.verticalOnly) block.x += block.vx * dt;
       block.y += block.vy * dt;
 
       if (block.y + block.h > WORLD.ground) {
         block.y = WORLD.ground - block.h;
-        if (block.vy > 0) block.vy *= -0.18;
-        block.vx *= 0.8;
-        if (Math.abs(block.vy) < 0.7) block.vy = 0;
+        if (block.vy > 0) block.vy *= -0.5;
+        block.vx *= 0.72;
+        if (Math.abs(block.vy) < 0.5) block.vy = 0;
+      }
+      if (block.x < 0) {
+        block.x = 0;
+        if (block.vx < 0) block.vx *= -0.5;
+      }
+      if (block.x + block.w > WORLD.w) {
+        block.x = WORLD.w - block.w;
+        if (block.vx > 0) block.vx *= -0.5;
       }
 
       if (blockHitsTarget(block)) {
         winLevel();
         return;
+      }
+      awake.push(block);
+    }
+
+    for (let i = 0; i < awake.length; i += 1) {
+      for (let j = i + 1; j < awake.length; j += 1) {
+        const a = awake[i];
+        const b = awake[j];
+        if (a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y) continue;
+        const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+        const overlapY = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if (overlapX < overlapY) {
+          const push = overlapX / 2;
+          if (a.x < b.x) {
+            a.x -= push;
+            b.x += push;
+          } else {
+            a.x += push;
+            b.x -= push;
+          }
+          const swap = a.vx;
+          a.vx = b.vx * 0.85;
+          b.vx = swap * 0.85;
+        } else {
+          const push = overlapY / 2;
+          if (a.y < b.y) {
+            a.y -= push;
+            b.y += push;
+          } else {
+            a.y += push;
+            b.y -= push;
+          }
+          const swap = a.vy;
+          a.vy = b.vy * 0.85;
+          b.vy = swap * 0.85;
+        }
       }
     }
   }
@@ -1183,7 +1243,7 @@
       if (event.target === els.levelModal) closeLevels();
     });
   }
-  if (els.restart) els.restart.addEventListener('click', () => loadLevel(currentIndex, true));
+  if (els.restart) els.restart.addEventListener('click', () => loadLevel(0, true));
   if (els.prev) els.prev.addEventListener('click', goPrev);
   if (els.next) els.next.addEventListener('click', goNext);
   if (els.overlayRetry) els.overlayRetry.addEventListener('click', () => loadLevel(currentIndex, true));
