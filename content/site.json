@@ -10,7 +10,7 @@
       "怎能甘心偏安于一隅。"
     ],
     "highlight": "宇宙之辽阔",
-    "status": "现在：正在做 EduMaster"
+    "status": "正在做 Human Commerce（人类商业）"
   },
   "links": [
     {
@@ -45,15 +45,15 @@
   },
   "projects": [
     {
-      "name": "EduMaster",
-      "category": "教育科技 · 开源项目",
-      "description": "面向教师的 AI 备课工作台：Spring Boot 3 + DeepSeek，支持教案、试卷与随堂题生成及多格式导出。",
+      "name": "Human Commerce",
+      "category": "进行中 · 人类商业",
+      "description": "从取暖、出行和照护等日常需要出发，研究政策、技术和人口变化如何影响家庭选择与生计。首个案例追踪英格兰和威尔士的热泵补贴申请与兑付。",
       "tags": [
-        "Spring Boot",
-        "DeepSeek",
-        "React"
+        "开放研究",
+        "数据分析",
+        "Python"
       ],
-      "url": "https://github.com/NGHXBXX/EduMaster"
+      "url": "https://github.com/NGHXBXX/human-commerce"
     }
   ],
   "writing": {
