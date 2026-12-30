@@ -4649,6 +4649,7 @@ section[id] {
     height: 152px;
   }
   .project-card:first-child .project-desc { max-width: none; font-size: .92rem; }
+  .project-card:first-child .project-name { font-size: clamp(1.45rem, 7.2vw, 2rem); }
   .project-card:first-child .project-tag { font-size: .64rem; padding: 5px 8px; }
   .project-card:first-child .project-foot { margin-top: 20px; }
   .idea-item, .article-link { grid-column-gap: 10px; }
