@@ -17,7 +17,7 @@
       /* 隐私模式下忽略 */
     }
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#05060d' : '#f7eedb');
+      themeMeta.setAttribute('content', theme === 'dark' ? '#040711' : '#d6e8ff');
     }
     if (themeToggle) {
       themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
@@ -79,12 +79,38 @@
 
   /* ---------- 头部滚动态 ---------- */
   const header = document.querySelector('.site-header');
+  const hero = document.querySelector('#intro');
+  const sections = Array.from(document.querySelectorAll('.site-nav a[href*="#"]'))
+    .map(link => ({ link, section: document.getElementById(link.hash.slice(1)) }))
+    .filter(item => item.section);
+  let activeLink = null;
+
+  const updateNavigation = () => {
+    const boundary = Math.max(164, window.innerHeight * 0.36);
+    let current = sections[0]?.link;
+    for (const { link, section } of sections) {
+      if (section.getBoundingClientRect().top <= boundary) current = link;
+    }
+    if (!current || activeLink === current) return;
+    activeLink = current;
+    for (const { link } of sections) {
+      link.classList.toggle('is-active', current === link);
+      if (current === link) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+
   const onScrollHeader = () => {
-    document.body.classList.toggle('is-reading', window.scrollY > window.innerHeight * 0.28);
+    if (hero) {
+      updateNavigation();
+      document.body.classList.toggle('is-reading', window.scrollY > window.innerHeight * 0.28);
+    }
     if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
   };
   onScrollHeader();
   window.addEventListener('scroll', onScrollHeader, { passive: true });
+  window.addEventListener('resize', onScrollHeader);
+  themeToggle?.addEventListener('click', onScrollHeader);
 
   /* ---------- 入场动效 ---------- */
   const revealItems = Array.from(document.querySelectorAll('[data-reveal]'));
@@ -226,6 +252,41 @@
 
   if (ctx) {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mouse = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+    const galaxy = document.querySelector('.cosmos-milkyway');
+    const orbits = document.querySelector('.cosmos-orbits');
+    const dipper = document.querySelector('.hero-constellation');
+    const target = { x: 0, y: 0 };
+    const camera = { x: 0, y: 0 };
+
+    // 鼠标只更新目标位置。复用星空的动画循环，避免多次写入布局。
+    const centerCamera = () => {
+      target.x = target.y = 0;
+    };
+    const aimCamera = (event) => {
+      if (event.pointerType !== 'mouse' || !mouse.matches || motion.matches ||
+          doc.dataset.theme !== 'dark' || document.body.classList.contains('is-reading')) {
+        return;
+      }
+      target.x = 1 - 2 * event.clientX / width;
+      target.y = 1 - 2 * event.clientY / height;
+    };
+    const shift = (layer, depth) => {
+      if (layer) layer.style.translate = camera.x || camera.y
+        ? `${camera.x * depth}px ${camera.y * depth * 0.7}px` : '';
+    };
+    const updateCamera = (dt) => {
+      if (document.body.classList.contains('is-reading')) centerCamera();
+      if (camera.x === target.x && camera.y === target.y) return;
+      const ease = 1 - Math.exp(-dt / 155);
+      for (const axis of ['x', 'y']) {
+        const delta = target[axis] - camera[axis];
+        camera[axis] = Math.abs(delta) < 0.001 ? target[axis] : camera[axis] + delta * ease;
+      }
+      shift(galaxy, 7);
+      shift(orbits, 12);
+      shift(dipper, 17);
+    };
     const palette = ['#ffe2bb', '#d7ccff', '#c3dcff', '#f1f5ff'];
     let stars = [];
     let width = 0;
@@ -254,8 +315,10 @@
     const drawStars = (seconds) => {
       ctx.clearRect(0, 0, width, height);
       for (const star of stars) {
-        const { x, y, r, phase, speed, depth, color } = star;
-        const center = (x + seconds * (0.4 + depth * 1.2)) % width;
+        const { r, phase, speed, depth, color } = star;
+        const distance = 9 + depth * 25;
+        const center = (star.x + seconds * (0.4 + depth * 1.2) + camera.x * distance + width) % width;
+        const y = (star.y + camera.y * distance * 0.7 + height) % height;
         const light = 0.7 + 0.3 * Math.sin(phase + seconds * speed);
         ctx.globalAlpha = light * (0.5 + 0.5 * depth);
         ctx.fillStyle = color;
@@ -306,7 +369,10 @@
 
     const render = (time) => {
       frame = requestAnimationFrame(render);
-      if (time - lastTime < 1000 / 30 - 1) return;
+      const dt = time - lastTime;
+      const moving = camera.x !== target.x || camera.y !== target.y;
+      if (dt < 1000 / (moving ? 60 : 30) - 1) return;
+      updateCamera(dt);
       lastTime = time;
       drawStars(time / 1000);
       drawMeteor(time);
@@ -314,6 +380,8 @@
 
     const syncSky = () => {
       cancelAnimationFrame(frame);
+      centerCamera();
+      updateCamera(Infinity);
       if (document.hidden || doc.dataset.theme !== 'dark') return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -323,7 +391,8 @@
       starCanvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildStars();
-      drawStars(0);
+      lastTime = performance.now();
+      drawStars(motion.matches ? 0 : lastTime / 1000);
       if (!motion.matches) {
         meteor = scheduleMeteor(performance.now() + 3200);
         frame = requestAnimationFrame(render);
@@ -331,6 +400,10 @@
     };
 
     syncSky();
+    window.addEventListener('pointermove', aimCamera, { passive: true });
+    doc.addEventListener('pointerleave', centerCamera);
+    window.addEventListener('blur', centerCamera);
+    mouse.addEventListener('change', centerCamera);
     window.addEventListener('resize', syncSky);
     document.addEventListener('visibilitychange', syncSky);
     motion.addEventListener('change', syncSky);
