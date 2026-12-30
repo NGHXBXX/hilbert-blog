@@ -246,7 +246,13 @@
   }
 
 
-  /* ---------- 宇宙星空 ---------- */
+  /* ---------- 日夜景深 ---------- */
+  const daylight = document.querySelector('.page-home .daylight');
+  const clouds = document.createElement('div');
+  const axe = document.createElement('div');
+  clouds.className = 'day-clouds';
+  axe.className = 'day-axe';
+  daylight?.append(clouds, axe);
   const starCanvas = document.querySelector('.starfield');
   const ctx = starCanvas?.getContext('2d');
 
@@ -259,17 +265,26 @@
     const target = { x: 0, y: 0 };
     const camera = { x: 0, y: 0 };
 
-    // 鼠标只更新目标位置。复用星空的动画循环，避免多次写入布局。
+    // 夜间复用星空循环，日间只在鼠标移动和缓动回正时申请帧。
+    const wakeCamera = () => {
+      if (!frame && !document.hidden && !motion.matches && daylight &&
+          doc.dataset.theme === 'light' && (camera.x !== target.x || camera.y !== target.y)) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(render);
+      }
+    };
     const centerCamera = () => {
       target.x = target.y = 0;
+      wakeCamera();
     };
     const aimCamera = (event) => {
       if (event.pointerType !== 'mouse' || !mouse.matches || motion.matches ||
-          doc.dataset.theme !== 'dark' || document.body.classList.contains('is-reading')) {
+          !hero || document.body.classList.contains('is-reading')) {
         return;
       }
-      target.x = 1 - 2 * event.clientX / width;
-      target.y = 1 - 2 * event.clientY / height;
+      target.x = 1 - 2 * event.clientX / window.innerWidth;
+      target.y = 1 - 2 * event.clientY / window.innerHeight;
+      wakeCamera();
     };
     const shift = (layer, depth) => {
       if (layer) layer.style.translate = camera.x || camera.y
@@ -278,14 +293,20 @@
     const updateCamera = (dt) => {
       if (document.body.classList.contains('is-reading')) centerCamera();
       if (camera.x === target.x && camera.y === target.y) return;
-      const ease = 1 - Math.exp(-dt / 155);
+      const day = doc.dataset.theme === 'light';
+      const ease = 1 - Math.exp(-dt / (day ? 260 : 155));
       for (const axis of ['x', 'y']) {
         const delta = target[axis] - camera[axis];
         camera[axis] = Math.abs(delta) < 0.001 ? target[axis] : camera[axis] + delta * ease;
       }
-      shift(galaxy, 7);
-      shift(orbits, 12);
-      shift(dipper, 17);
+      if (day) {
+        shift(clouds, 10);
+        shift(axe, 5);
+      } else {
+        shift(galaxy, 7);
+        shift(orbits, 12);
+        shift(dipper, 17);
+      }
     };
     const palette = ['#ffe2bb', '#d7ccff', '#c3dcff', '#f1f5ff'];
     let stars = [];
@@ -368,6 +389,12 @@
     };
 
     const render = (time) => {
+      if (doc.dataset.theme === 'light') {
+        updateCamera(time - lastTime);
+        lastTime = time;
+        frame = camera.x === target.x && camera.y === target.y ? 0 : requestAnimationFrame(render);
+        return;
+      }
       frame = requestAnimationFrame(render);
       const dt = time - lastTime;
       const moving = camera.x !== target.x || camera.y !== target.y;
@@ -380,8 +407,9 @@
 
     const syncSky = () => {
       cancelAnimationFrame(frame);
-      centerCamera();
-      updateCamera(Infinity);
+      frame = 0;
+      target.x = target.y = camera.x = camera.y = 0;
+      for (const layer of [galaxy, orbits, dipper, clouds, axe]) shift(layer, 0);
       if (document.hidden || doc.dataset.theme !== 'dark') return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -403,6 +431,9 @@
     window.addEventListener('pointermove', aimCamera, { passive: true });
     doc.addEventListener('pointerleave', centerCamera);
     window.addEventListener('blur', centerCamera);
+    window.addEventListener('scroll', () => {
+      if (document.body.classList.contains('is-reading')) centerCamera();
+    }, { passive: true });
     mouse.addEventListener('change', centerCamera);
     window.addEventListener('resize', syncSky);
     document.addEventListener('visibilitychange', syncSky);
