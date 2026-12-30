@@ -80,6 +80,7 @@
   /* ---------- 头部滚动态 ---------- */
   const header = document.querySelector('.site-header');
   const onScrollHeader = () => {
+    document.body.classList.toggle('is-reading', window.scrollY > window.innerHeight * 0.28);
     if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
   };
   onScrollHeader();
@@ -221,160 +222,119 @@
 
   /* ---------- 宇宙星空 ---------- */
   const starCanvas = document.querySelector('.starfield');
+  const ctx = starCanvas?.getContext('2d');
 
-  if (starCanvas && starCanvas.getContext) {
-    const ctx = starCanvas.getContext('2d');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const palette = {
-      cool: '178, 204, 255',
-      violet: '200, 176, 255',
-      warm: '255, 219, 170',
-    };
-
+  if (ctx) {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const palette = ['#ffe2bb', '#d7ccff', '#c3dcff', '#f1f5ff'];
     let stars = [];
     let width = 0;
     let height = 0;
-    let dpr = 1;
     let frame = 0;
-    let shoot = null;
-    let nextShoot = 0;
+    let lastTime = 0;
+    let meteor = null;
 
-    const isCosmic = () => doc.getAttribute('data-theme') === 'dark';
-
+    // 远星由底图承载。前景星按深度控制亮度、大小和漂移速度。
     const buildStars = () => {
-      const count = Math.min(520, Math.max(160, Math.round((width * height) / 3600)));
+      const count = Math.min(360, Math.max(92, Math.round(width * height / 3800)));
       stars = Array.from({ length: count }, () => {
-        const roll = Math.random();
+        const depth = Math.random() ** 3;
         return {
           x: Math.random() * width,
-          y: Math.random() * height,
-          r: Math.random() * 1.35 + 0.25,
-          alpha: Math.random() * 0.6 + 0.3,
+          y: Math.random() * height * 0.89,
+          r: 0.4 + depth * 0.95,
           phase: Math.random() * Math.PI * 2,
-          speed: Math.random() * 0.7 + 0.25,
-          drift: (Math.random() - 0.5) * 0.014,
-          color: roll < 0.14 ? 'warm' : roll < 0.34 ? 'violet' : 'cool',
-          big: Math.random() < 0.055,
+          speed: 0.5 + Math.random() * 1.2,
+          depth,
+          color: palette[Math.floor(Math.random() * palette.length)],
         };
       });
     };
 
-    const drawStar = (star, time) => {
-      const twinkle = reduceMotion
-        ? 0.85
-        : 0.55 + 0.45 * Math.sin(time * 0.001 * star.speed + star.phase);
-      const rgb = palette[star.color];
-
-      ctx.beginPath();
-      ctx.fillStyle = `rgba(${rgb}, ${star.alpha * twinkle})`;
-      ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (star.big) {
-        ctx.strokeStyle = `rgba(${rgb}, ${0.11 * twinkle})`;
-        ctx.lineWidth = 0.6;
-        ctx.beginPath();
-        ctx.moveTo(star.x - 5, star.y);
-        ctx.lineTo(star.x + 5, star.y);
-        ctx.moveTo(star.x, star.y - 5);
-        ctx.lineTo(star.x, star.y + 5);
-        ctx.stroke();
-      }
-    };
-
-    const drawStatic = () => {
+    const drawStars = (seconds) => {
       ctx.clearRect(0, 0, width, height);
-      stars.forEach((star) => drawStar(star, 0));
+      for (const star of stars) {
+        const { x, y, r, phase, speed, depth, color } = star;
+        const center = (x + seconds * (0.4 + depth * 1.2)) % width;
+        const light = 0.7 + 0.3 * Math.sin(phase + seconds * speed);
+        ctx.globalAlpha = light * (0.5 + 0.5 * depth);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(center, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        if (depth > 0.87) {
+          ctx.globalAlpha = 0.45 * light;
+          ctx.fillRect(center - 4, y - 0.3, 8, 0.6);
+          ctx.fillRect(center - 0.3, y - 5, 0.6, 10);
+        }
+      }
+      ctx.globalAlpha = 1;
     };
 
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      starCanvas.width = Math.round(width * dpr);
-      starCanvas.height = Math.round(height * dpr);
-      starCanvas.style.width = `${width}px`;
-      starCanvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildStars();
-      if (reduceMotion) drawStatic();
-    };
+    // 按经过的时间计算轨迹，在不同刷新率的屏幕上保持相同的速度。
+    const scheduleMeteor = (start) => ({
+      start,
+      x: width * (0.32 + Math.random() * 0.62),
+      y: height * (0.06 + Math.random() * 0.18),
+      distance: Math.min(width * 0.46, 470),
+    });
 
-    const render = (time) => {
-      if (!isCosmic()) {
-        frame = requestAnimationFrame(render);
+    const drawMeteor = (time) => {
+      const progress = (time - meteor.start) / 1150;
+      if (progress < 0) return;
+      if (progress >= 1) {
+        meteor = scheduleMeteor(time + 8000 + Math.random() * 10000);
         return;
       }
 
-      ctx.clearRect(0, 0, width, height);
-      stars.forEach((star) => {
-        drawStar(star, time);
-        if (!reduceMotion) {
-          star.x += star.drift;
-          if (star.x < -2) star.x = width + 2;
-          if (star.x > width + 2) star.x = -2;
-        }
-      });
-
-      // 偶尔划过的流星
-      if (!reduceMotion) {
-        if (!shoot && time > nextShoot) {
-          shoot = {
-            x: Math.random() * width * 0.7,
-            y: Math.random() * height * 0.35,
-            vx: 2.6 + Math.random() * 2.2,
-            vy: 1.1 + Math.random() * 1.1,
-            len: 90 + Math.random() * 80,
-            life: 0,
-            maxLife: 46 + Math.random() * 30,
-          };
-        }
-
-        if (shoot) {
-          const fade = Math.sin((shoot.life / shoot.maxLife) * Math.PI);
-          const gradient = ctx.createLinearGradient(
-            shoot.x,
-            shoot.y,
-            shoot.x - shoot.len,
-            shoot.y - shoot.len * 0.46
-          );
-          gradient.addColorStop(0, `rgba(255, 248, 232, ${0.85 * fade})`);
-          gradient.addColorStop(1, 'rgba(255, 248, 232, 0)');
-          ctx.strokeStyle = gradient;
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(shoot.x, shoot.y);
-          ctx.lineTo(shoot.x - shoot.len, shoot.y - shoot.len * 0.46);
-          ctx.stroke();
-
-          shoot.x += shoot.vx;
-          shoot.y += shoot.vy;
-          shoot.life += 1;
-          if (shoot.life > shoot.maxLife) {
-            shoot = null;
-            nextShoot = time + 7000 + Math.random() * 9000;
-          }
-        }
-      }
-
-      frame = requestAnimationFrame(render);
+      const dx = meteor.distance * progress;
+      const x = meteor.x - dx;
+      const y = meteor.y + dx * 0.42;
+      const tail = Math.min(dx, meteor.distance * 0.42);
+      const gradient = ctx.createLinearGradient(x, y, x + tail, y - tail * 0.42);
+      gradient.addColorStop(0, '#fff9ec');
+      gradient.addColorStop(0.18, '#b4d6ffb0');
+      gradient.addColorStop(1, '#80aeff00');
+      ctx.globalAlpha = Math.sin(progress * Math.PI);
+      ctx.strokeStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + tail, y - tail * 0.42);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
     };
 
-    resize();
-    window.addEventListener('resize', resize);
-
-    if (!reduceMotion) {
+    const render = (time) => {
       frame = requestAnimationFrame(render);
-    }
+      if (time - lastTime < 1000 / 30 - 1) return;
+      lastTime = time;
+      drawStars(time / 1000);
+      drawMeteor(time);
+    };
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && frame) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-      } else if (!document.hidden && !reduceMotion && !frame) {
+    const syncSky = () => {
+      cancelAnimationFrame(frame);
+      if (document.hidden || doc.dataset.theme !== 'dark') return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = starCanvas.clientWidth;
+      height = starCanvas.clientHeight;
+      starCanvas.width = Math.round(width * dpr);
+      starCanvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStars();
+      drawStars(0);
+      if (!motion.matches) {
+        meteor = scheduleMeteor(performance.now() + 3200);
         frame = requestAnimationFrame(render);
       }
-    });
+    };
+
+    syncSky();
+    window.addEventListener('resize', syncSky);
+    document.addEventListener('visibilitychange', syncSky);
+    motion.addEventListener('change', syncSky);
+    themeToggle?.addEventListener('click', syncSky);
   }
 
   /* ---------- 页脚年份 ---------- */

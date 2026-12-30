@@ -2390,33 +2390,77 @@ html.js [data-reveal].is-in {
   background: var(--bg);
 }
 
-.cosmos-nebula {
+/* 远景银河和地平线固定在屏幕底部，近处的星光由 Canvas 绘制。 */
+.cosmos-nebula,
+.cosmos-milkyway,
+.starfield,
+.cosmos-vignette {
   position: absolute;
-  inset: -12%;
-  background:
-    radial-gradient(48% 42% at 76% 14%, rgba(112, 82, 255, 0.32), transparent 62%),
-    radial-gradient(42% 38% at 16% 22%, rgba(46, 120, 205, 0.24), transparent 66%),
-    radial-gradient(52% 46% at 64% 86%, rgba(176, 82, 184, 0.19), transparent 66%),
-    radial-gradient(58% 50% at 6% 82%, rgba(52, 92, 190, 0.18), transparent 68%),
-    linear-gradient(112deg, transparent 32%, rgba(176, 198, 255, 0.075) 45%, rgba(205, 180, 255, 0.09) 51%, transparent 66%),
-    linear-gradient(180deg, #05060d 0%, #070b18 48%, #05060d 100%);
-  filter: saturate(1.1);
+  inset: 0;
+}
+
+.cosmos-nebula {
+  background: radial-gradient(ellipse at 75% 60%, #192954, #070e22 60%, #02040d);
+}
+
+[data-theme="dark"] .cosmos-milkyway {
+  background: url("milky-way.webp") 56% bottom / cover no-repeat;
 }
 
 .starfield {
+  width: 100%;
+  height: 100%;
+  display: block;
+  mask-image: linear-gradient(to bottom, #000 80%, transparent 89%);
+}
+
+.cosmos-orbits {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
+  color: #b5cdff;
+  opacity: 0.38;
+  mix-blend-mode: screen;
+}
+
+/* 银河本身已有亮核，仅保留纤细的天球轨迹。 */
+.cosmos-orbits > circle {
+  display: none;
 }
 
 .cosmos-vignette {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(120% 95% at 50% 8%, transparent 35%, rgba(2, 3, 8, 0.62) 100%),
-    linear-gradient(180deg, rgba(2, 3, 8, 0.25), transparent 18%, transparent 82%, rgba(2, 3, 8, 0.5));
+  background: #030717;
+  opacity: 0.78;
+  transition: opacity 0.6s ease;
+}
+
+.page-home:not(.is-reading) .cosmos-vignette {
+  opacity: 0;
+}
+
+@media (max-aspect-ratio: 5/4) {
+  [data-theme="dark"] .cosmos-milkyway {
+    background-position-x: 65%;
+  }
+}
+
+@media (orientation: portrait) {
+  [data-theme="dark"] .cosmos-milkyway {
+    background-position-x: 76%;
+    background-size: auto 73%;
+    mask-image: linear-gradient(to bottom, transparent 27%, #000 64%);
+  }
+
+  .cosmos-orbits {
+    opacity: 0.22;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-vignette {
+    transition: none;
+  }
 }
 
 [data-theme="dark"] body::before {
@@ -2482,23 +2526,22 @@ html.js [data-reveal].is-in {
 
 /* Hero */
 [data-theme="dark"] .hero {
-  min-height: calc(100vh - 76px);
+  min-height: calc(100vh - 77px);
+  min-height: calc(100svh - 77px);
   display: flex;
   align-items: center;
-  padding: clamp(72px, 9vw, 120px) 0 clamp(84px, 9vw, 112px);
+  padding: clamp(42px, 7vh, 96px) 0 clamp(72px, 13vh, 164px);
 }
 
 [data-theme="dark"] .hero::before {
-  top: -300px;
-  left: -220px;
-  right: auto;
-  width: 1000px;
-  height: 1000px;
-  background: radial-gradient(closest-side, rgba(110, 145, 255, 0.14), transparent);
+  inset: 0;
+  width: auto;
+  height: auto;
+  background: radial-gradient(ellipse 58% 75% at 21% 46%, rgba(5, 12, 33, 0.65), transparent);
 }
 
 [data-theme="dark"] .hero-inner {
-  padding-bottom: 0;
+  max-width: var(--container);
 }
 
 .pin-label {
@@ -2528,13 +2571,14 @@ html.js [data-reveal].is-in {
 }
 
 [data-theme="dark"] .hero-title {
-  font-size: clamp(2.55rem, 5.9vw, 4.9rem);
+  font-size: clamp(2.55rem, 5.15vw, 4.4rem);
   line-height: 1.33;
   letter-spacing: 0.02em;
   text-shadow: 0 0 60px rgba(130, 165, 255, 0.18);
 }
 
 [data-theme="dark"] .mark {
+  text-shadow: none;
   color: transparent;
   background: linear-gradient(100deg, #ffe6b0 0%, #d3ddff 45%, #c9a7ff 100%);
   -webkit-background-clip: text;
@@ -2573,11 +2617,12 @@ html.js [data-reveal].is-in {
 /* 星座装饰 */
 .hero-constellation {
   position: absolute;
-  top: 5%;
-  right: clamp(16px, 3vw, 72px);
-  width: clamp(280px, 32vw, 440px);
-  color: var(--accent);
-  opacity: 0.6;
+  top: clamp(60px, 13vh, 160px);
+  right: 19%;
+  width: clamp(225px, 21vw, 360px);
+  transform: translateY(-60%) rotate(-12deg);
+  color: #e4efff;
+  opacity: 0.86;
   pointer-events: none;
   filter: drop-shadow(0 0 18px rgba(130, 170, 255, 0.3));
   z-index: 0;
@@ -2594,7 +2639,7 @@ html.js [data-reveal].is-in {
 }
 
 .const-stars {
-  opacity: 0.9;
+  filter: drop-shadow(0 0 4px #91baff) drop-shadow(0 0 9px #589aff);
 }
 
 .const-stars .star-big {
@@ -2991,9 +3036,8 @@ html.js [data-reveal].is-in {
 /* 响应式微调 */
 @media (max-width: 1080px) {
   .hero-constellation {
-    right: -70px;
-    width: 330px;
-    opacity: 0.35;
+    right: 13%;
+    width: 210px;
   }
 }
 
@@ -3005,26 +3049,20 @@ html.js [data-reveal].is-in {
   }
 
   [data-theme="dark"] .hero {
-    min-height: auto;
+    min-height: calc(100vh - 69px);
+    min-height: calc(100svh - 69px);
     display: block;
-    padding-top: 64px;
-    padding-bottom: 64px;
+    padding: clamp(50px, 11vh, 124px) 0 64px;
   }
 
   [data-theme="dark"] .hero-title {
-    font-size: clamp(2.1rem, 7.6vw, 3rem);
-  }
-
-  [data-theme="dark"] .hero::before {
-    width: 700px;
-    height: 700px;
+    font-size: clamp(2.1rem, 6.9vw, 3rem);
   }
 }
 
 @media (max-width: 640px) {
   [data-theme="dark"] .hero {
-    padding-top: 46px;
-    padding-bottom: 52px;
+    padding: clamp(32px, 9svh, 92px) 0 52px;
   }
 
   .pin-label {
@@ -3034,7 +3072,72 @@ html.js [data-reveal].is-in {
   }
 
   [data-theme="dark"] .hero-title {
-    font-size: clamp(1.95rem, 8.4vw, 2.5rem);
+    font-size: min(8.4vw, 2.5rem);
+    line-height: 1.45;
+  }
+
+  [data-theme="dark"] .hero-signature {
+    margin-top: 28px;
+  }
+
+  [data-theme="dark"] .hero-actions {
+    gap: 8px;
+    margin-top: 26px;
+  }
+
+  [data-theme="dark"] .hero-actions .btn {
+    padding: 11px clamp(9px, 3.6vw, 22px);
+    font-size: clamp(12px, 3.5vw, 15px);
+    gap: 6px;
+  }
+
+  [data-theme="dark"] .hero-actions .btn-ghost {
+    background: rgba(8, 15, 34, 0.72);
+  }
+}
+
+/* 矮屏将银河亮核压到按钮下方，横屏为内容留出暗区。 */
+@media (orientation: portrait) and (max-height: 740px) {
+  [data-theme="dark"] .cosmos-milkyway {
+    background-size: auto 54%;
+    mask-image: linear-gradient(to bottom, transparent 46%, #000 72%);
+  }
+
+  [data-theme="dark"] .hero {
+    padding-top: 5svh;
+  }
+
+  [data-theme="dark"] .hero-signature,
+  [data-theme="dark"] .hero-status {
+    margin-top: 12px;
+  }
+
+  [data-theme="dark"] .hero-actions {
+    margin-top: 18px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  [data-theme="dark"] .hero {
+    padding: 20px 0 38px;
+  }
+
+  [data-theme="dark"] .hero-title {
+    font-size: min(5vw, 9vh);
+  }
+
+  [data-theme="dark"] .pin-label {
+    margin-bottom: 14px;
+  }
+
+  [data-theme="dark"] .hero-signature,
+  [data-theme="dark"] .hero-status,
+  [data-theme="dark"] .hero-actions {
+    margin-top: 10px;
+  }
+
+  [data-theme="dark"] .cosmos-milkyway {
+    background-image: linear-gradient(90deg, #040819b3 30%, transparent 76%), url("milky-way.webp");
   }
 }
 
@@ -3101,46 +3204,7 @@ main,
   filter: drop-shadow(0 3px 16px rgba(213, 80, 190, 0.28));
 }
 
-/* ---------- 21. 黑夜：更宏大的星空与天球 ---------- */
-.cosmos-milkyway {
-  position: absolute;
-  inset: -32%;
-  background: linear-gradient(
-    115deg,
-    transparent 30%,
-    rgba(180, 200, 255, 0.08) 44%,
-    rgba(255, 225, 180, 0.065) 51%,
-    transparent 68%
-  );
-  filter: blur(42px);
-  transform: rotate(-8deg);
-}
 
-.cosmos-orbits {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: rgba(240, 201, 135, 0.65);
-  opacity: 0.5;
-  mix-blend-mode: screen;
-}
-
-.cosmos::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -58vh;
-  width: 150vw;
-  height: 78vh;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 16%, #0e1730 0%, #070b18 56%, #05060d 78%);
-  box-shadow:
-    0 -24px 120px rgba(120, 160, 255, 0.16),
-    0 -3px 38px rgba(240, 201, 135, 0.14),
-    inset 0 2px 0 rgba(190, 210, 255, 0.12);
-}
 
 @media (max-width: 860px) {
   [data-theme="light"] .hero {
@@ -3152,10 +3216,6 @@ main,
 
   [data-theme="light"] .hero-title {
     font-size: clamp(2rem, 8.4vw, 2.55rem);
-  }
-
-  .cosmos-orbits {
-    opacity: 0.34;
   }
 }
 
@@ -4118,8 +4178,10 @@ section[id] {
   color: var(--muted);
 }
 
-[data-theme="dark"] .hero-signature {
-  color: var(--faint);
+[data-theme="dark"] .hero-signature,
+[data-theme="dark"] .hero-status {
+  color: #b4c3e2;
+  text-shadow: 0 1px 5px #03071b;
 }
 
 .footer-inner--min {
@@ -4174,7 +4236,9 @@ section[id] {
     transparent 100%
   );
   mix-blend-mode: screen;
-  opacity: 0.55;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  opacity: 0.2;
 }
 
 /* 细密扫描线，像隔着老式屏幕看这个站 */
@@ -4209,7 +4273,7 @@ body::after {
 
 [data-theme="dark"] .hero-title {
   text-shadow:
-    0 0 60px rgba(130, 165, 255, 0.18),
+    0 2px 14px rgba(2, 5, 18, 0.7),
     1.5px 0 rgba(255, 80, 200, 0.12),
     -1.5px 0 rgba(0, 210, 255, 0.12);
 }
